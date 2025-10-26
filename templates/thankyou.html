@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thank You</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #e8f4ea;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px;
+}
+.message {
+    text-align: center;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    width: 90%;
+    max-width: 600px;
+    margin-bottom: 20px;
+}
+h2 { color: #28a745; }
+.feedback-list {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    max-height: 400px;
+    overflow-y: auto;
+    margin-bottom: 30px;
+}
+.feedback-item {
+    border-bottom: 1px solid #ccc;
+    padding: 10px 0;
+}
+.feedback-item:last-child { border-bottom: none; }
+.feedback-item strong { color: #007BFF; }
+.charts {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 30px;
+    justify-content: center;
+    width: 100%;
+    max-width: 700px;
+    margin-bottom: 30px;
+}
+canvas {
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    flex: 1 1 0;
+    max-width: 320px;
+    height: 300px;       /* equal height for both charts */
+}
+</style>
+</head>
+<body>
+ 
+<div class="message">
+    <h2>Thank You!</h2>
+    <p>Your feedback has been submitted successfully.</p>
+</div>
+ 
+<div class="feedback-list">
+    <h3>All Feedbacks:</h3>
+    {% if feedbacks %}
+        {% for f in feedbacks %}
+            <div class="feedback-item">
+                <p><strong>Name:</strong> {{ f[0] }}</p>
+                <p><strong>Email:</strong> {{ f[2] }}</p>
+                <p><strong>Department:</strong> {{ f[1]|safe }}</p>
+                <p><strong>Rating:</strong> {{ f[3] }}⭐</p>
+                <p><strong>Feedback:</strong> {{ f[4] }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No feedback submitted yet.</p>
+    {% endif %}
+</div>
+ 
+<div class="charts">
+    <canvas id="ratingChart"></canvas>
+    <canvas id="deptChart"></canvas>
+</div>
+ 
+<script>
+// Bar chart for ratings
+const ratingData = {
+    labels: [{% for r,c in rating_stats %} '{{ r }}', {% endfor %}],
+    datasets: [{
+        label: 'Number of Ratings',
+        data: [{% for r,c in rating_stats %} {{ c }}, {% endfor %}],
+        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+        borderColor: 'rgba(54, 162, 235, 1)',
+        borderWidth: 1
+    }]
+};
+new Chart(document.getElementById('ratingChart'), {
+    type: 'bar',
+    data: ratingData,
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true } }
+    }
+});
+ 
+// Pie chart for departments
+const deptData = {
+    labels: [{% for d,c in dept_stats %} '{{ d|safe }}', {% endfor %}],
+    datasets: [{
+        label: 'Feedback Count',
+        data: [{% for d,c in dept_stats %} {{ c }}, {% endfor %}],
+        backgroundColor: [
+            'rgba(255, 99, 132, 0.6)',
+            'rgba(54, 162, 235, 0.6)',
+            'rgba(255, 206, 86, 0.6)',
+            'rgba(75, 192, 192, 0.6)',
+            'rgba(153, 102, 255, 0.6)',
+            'rgba(255, 159, 64, 0.6)',
+            'rgba(199, 199, 199, 0.6)'
+        ],
+        borderColor: 'rgba(0,0,0,0.1)',
+        borderWidth: 1
+    }]
+};
+new Chart(document.getElementById('deptChart'), {
+    type: 'pie',
+    data: deptData,
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+</script>
+ 
+</body>
+</html>
+ 
